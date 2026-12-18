@@ -1,0 +1,8 @@
+dist
+node_modules
+public/draco
+public/basis
+.agent
+.agents
+skills-lock.json
+package-lock.json
