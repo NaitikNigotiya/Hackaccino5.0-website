@@ -146,6 +146,29 @@ function HomeView({
       let aboutEnterTrigger: ScrollTrigger | null = null;
       let aboutExitTrigger: ScrollTrigger | null = null;
       let faqTrigger: ScrollTrigger | null = null;
+      let faqResizeObserver: ResizeObserver | null = null;
+
+      const syncFaqSlot = (progress: number, active: boolean) => {
+        const p = clamp01(progress);
+        scrollStore.faqProgress = p;
+        if (!active) {
+          scrollStore.faqWeight = 0;
+          scrollStore.faqSlotVisible = 0;
+          return;
+        }
+        scrollStore.faqWeight = smoothstep(0.02, 0.22, p);
+        const slot = faqWrapperRef.current?.querySelector<HTMLElement>('[data-faq-mug-slot]');
+        if (!slot) {
+          scrollStore.faqSlotVisible = scrollStore.faqWeight;
+          return;
+        }
+        const rect = slot.getBoundingClientRect();
+        const vh = Math.max(window.innerHeight, 1);
+        const centerY = rect.top + rect.height * 0.5;
+        scrollStore.faqSlotNdcY = 1 - (2 * centerY) / vh;
+        const enterMask = smoothstep(vh + 120, vh - 80, centerY);
+        scrollStore.faqSlotVisible = centerY > -240 ? enterMask : 0;
+      };
 
       if (aboutWrapperRef.current) {
         aboutActiveTrigger = ScrollTrigger.create({
@@ -198,22 +221,30 @@ function HomeView({
           scrub: true,
           onToggle: (self) => {
             faqActiveRef.current = self.isActive;
-            if (!self.isActive) scrollStore.faqWeight = 0;
+            syncFaqSlot(self.progress, self.isActive);
             syncCanvasActive();
           },
           onUpdate: (self) => {
-            const p = self.progress;
-            scrollStore.faqProgress = clamp01(p);
-            scrollStore.faqWeight = smoothstep(0.02, 0.25, p) * (1 - smoothstep(0.84, 1.0, p));
+            syncFaqSlot(self.progress, self.isActive);
           },
           onLeave: () => {
-            scrollStore.faqWeight = 0;
+            syncFaqSlot(1, false);
           },
           onLeaveBack: () => {
-            scrollStore.faqWeight = 0;
+            syncFaqSlot(0, false);
           },
         });
         triggers.push(faqTrigger);
+
+        if (typeof ResizeObserver !== 'undefined') {
+          faqResizeObserver = new ResizeObserver(() => {
+            ScrollTrigger.refresh();
+            if (faqTrigger) {
+              syncFaqSlot(faqTrigger.progress, faqTrigger.isActive);
+            }
+          });
+          faqResizeObserver.observe(faqWrapperRef.current);
+        }
       }
 
       ScrollTrigger.refresh();
@@ -224,11 +255,7 @@ function HomeView({
       scrollStore.aboutEnterProgress = clamp01(aboutEnterTrigger?.progress ?? 0);
       scrollStore.aboutExitProgress = clamp01(aboutExitTrigger?.progress ?? 0);
       if (faqTrigger) {
-        const fp = clamp01(faqTrigger.progress);
-        scrollStore.faqProgress = fp;
-        scrollStore.faqWeight = faqTrigger.isActive
-          ? smoothstep(0.02, 0.25, fp) * (1 - smoothstep(0.84, 1.0, fp))
-          : 0;
+        syncFaqSlot(faqTrigger.progress, faqTrigger.isActive);
       }
       syncCanvasActive();
 
@@ -237,6 +264,7 @@ function HomeView({
       });
 
       return () => {
+        faqResizeObserver?.disconnect();
         triggers.forEach((trigger) => trigger.kill());
         resetScrollProgress();
       };

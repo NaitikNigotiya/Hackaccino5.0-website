@@ -10,6 +10,9 @@ export interface ScrollState {
   /** Visibility weight [0..1] and scroll progress [0..1] when #faqs is active in the viewport */
   faqWeight: number;
   faqProgress: number;
+  /** Viewport NDC Y [-1..1] and visibility weight [0..1] of the FAQ DOM mug slot */
+  faqSlotNdcY: number;
+  faqSlotVisible: number;
   /** Optional dev-only scrubber override [0..1] for inspecting exact phases */
   devProgressOverride: number | null;
   /** Normalized pointer coordinates [-1..1] for subtle desktop interactions */
@@ -29,6 +32,8 @@ export const scrollStore: ScrollState = {
   aboutExitProgress: 0,
   faqWeight: 0,
   faqProgress: 0.55,
+  faqSlotNdcY: -0.1,
+  faqSlotVisible: 0,
   devProgressOverride: null,
   pointerX: 0,
   pointerY: 0,
@@ -44,6 +49,8 @@ export function resetScrollProgress(): void {
   scrollStore.aboutExitProgress = 0;
   scrollStore.faqWeight = 0;
   scrollStore.faqProgress = 0.55;
+  scrollStore.faqSlotNdcY = -0.1;
+  scrollStore.faqSlotVisible = 0;
 }
 
 export function getEffectiveIntroProgress(): number {

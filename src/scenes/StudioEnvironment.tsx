@@ -91,6 +91,7 @@ export function StudioEnvironment({
     const aboutEnter = isScrubbingIntro ? 0 : smoothstep(0.0, 1.0, scrollStore.aboutEnterProgress);
     const aboutExit = isScrubbingIntro ? 0 : smoothstep(0.0, 1.0, scrollStore.aboutExitProgress);
     const faqW = isScrubbingIntro ? 0 : smoothstep(0.02, 0.3, scrollStore.faqWeight);
+    const faqHaloW = isScrubbingIntro ? 0 : smoothstep(0.02, 0.3, scrollStore.faqSlotVisible);
 
     const t = 1 - Math.pow(1 - entranceRef.current, 3);
     const arrivalFactor = 0.25 + 0.75 * t;
@@ -100,7 +101,7 @@ export function StudioEnvironment({
     // Chapter 02–03 & FAQ mug: studio depth rises at mug reveal, stays active across About, and illuminates FAQ mug
     const mugBackdropWeight = Math.min(1, Math.max(1 - aboutExit * 0.92, faqW));
     const digitalReveal = smoothstep(0.58, 0.74, p) * mugBackdropWeight;
-    const haloReveal = smoothstep(0.6, 0.78, p) * Math.min(1, Math.max(1 - aboutExit, faqW));
+    const haloReveal = smoothstep(0.6, 0.78, p) * Math.min(1, Math.max(1 - aboutExit, faqHaloW));
 
     const keyMult = lerp(
       lerp(1.0, 0.16, dimPhysical),
@@ -152,12 +153,13 @@ export function StudioEnvironment({
       haloMeshRef.current.visible = haloReveal > 0.01;
       haloMatRef.current.uniforms.uIntensity.value =
         (isMobile ? 0.42 : 0.52) * haloReveal * arrivalFactor;
-      const targetCenterX = isMobile ? 0.5 : lerp(lerp(0.5, 0.31, aboutEnter), 0.145, faqW);
+      const targetCenterX = isMobile ? 0.5 : lerp(lerp(0.5, 0.31, aboutEnter), 0.145, faqHaloW);
+      const faqHaloY = Math.max(0.18, Math.min(0.84, 0.5 + scrollStore.faqSlotNdcY * 0.42));
       const targetCenterY = isMobile
-        ? lerp(lerp(0.53, 0.68, aboutEnter), 0.56, faqW)
-        : lerp(lerp(0.53, 0.5, aboutEnter), 0.38, faqW);
+        ? lerp(lerp(0.53, 0.68, aboutEnter), faqHaloY, faqHaloW)
+        : lerp(lerp(0.53, 0.5, aboutEnter), faqHaloY, faqHaloW);
       haloMatRef.current.uniforms.uCenter.value.set(targetCenterX, targetCenterY);
-      const radScale = lerp(0.35, 0.42, Math.max(aboutEnter, faqW));
+      const radScale = lerp(0.35, 0.42, Math.max(aboutEnter, faqHaloW));
       haloMatRef.current.uniforms.uRadius.value.set(radScale, radScale * 1.15);
     }
   });

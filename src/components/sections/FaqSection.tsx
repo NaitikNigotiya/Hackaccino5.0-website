@@ -60,7 +60,11 @@ export function FaqSection({ cinematicEnabled = true }: FaqSectionProps) {
             </div>
 
             {cinematicEnabled ? (
-              <div aria-hidden="true" className="h-[220px] w-full sm:h-[260px] lg:h-[310px]" />
+              <div
+                data-faq-mug-slot
+                aria-hidden="true"
+                className="h-[220px] w-full sm:h-[260px] lg:h-[310px]"
+              />
             ) : (
               <dl className="divide-y divide-white/10 border-y border-white/10">
                 {EVENT_CONFIG.faqEssentials.map((entry) => (

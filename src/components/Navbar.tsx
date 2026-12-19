@@ -27,13 +27,20 @@ export function Navbar({ currentRoute, onRegisterClick }: NavbarProps) {
             e.preventDefault();
             navigateTo('/');
           }}
-          className="group flex items-baseline gap-4 text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          className="group flex items-center gap-2.5 text-white sm:gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
-          <span className="font-display text-xl tracking-[0.05em] sm:text-2xl">
-            {EVENT_CONFIG.brandTitle}
-          </span>
-          <span className="hidden font-mono text-[10px] tracking-[0.2em] text-[#777777] uppercase transition-colors group-hover:text-[#D4D4D4] lg:inline">
-            {EVENT_CONFIG.organizer}
+          <img
+            src="/logos/hackaccino%20logo.png"
+            alt="Hackaccino logo"
+            className="h-8 w-auto shrink-0 object-contain sm:h-9"
+          />
+          <span className="flex items-baseline gap-1.5 sm:gap-2">
+            <span className="font-title text-lg leading-none font-bold tracking-[0.04em] uppercase sm:text-2xl">
+              HACKACCINO
+            </span>
+            <span className="font-mono text-xs leading-none font-medium tracking-[0.06em] text-[#D4D4D4] sm:text-sm">
+              5.0
+            </span>
           </span>
         </a>
 

@@ -44,8 +44,8 @@ export function DigitalRevealGroup() {
     const posX = isMobile ? 0 : lerp(0, -1.08, aboutEnter) + lerp(0, -0.68, aboutExit);
     const posY =
       (isMobile
-        ? lerp(lerp(-1.15, 0.02, tReveal), 0.86, aboutEnter) + lerp(0, 1.15, aboutExit)
-        : lerp(lerp(-1.15, 0.02, tReveal), 0.05, aboutEnter) + lerp(0, 0.2, aboutExit)) + idleBob;
+        ? lerp(lerp(-1.15, 0.02, tReveal), 0.86, aboutEnter) + lerp(0, 1.35, aboutExit)
+        : lerp(lerp(-1.15, 0.02, tReveal), 0.05, aboutEnter) + lerp(0, 0.95, aboutExit)) + idleBob;
     const posZ = isMobile ? lerp(0, -0.65, aboutExit) : lerp(0, -0.85, aboutExit);
 
     // Gentle cursor-controlled tilt/rotation on desktop while mug is settled or framing About
